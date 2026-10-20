@@ -1,8 +1,18 @@
-# Evolution CMS - Community Edition
+# Evolution CMS — тестовая сборка Illuminate 13
+
+Этот форк содержит экспериментальную адаптацию Evolution CE 3.1.31 к **Illuminate 13 / PHP 8.3+**. Основная ветка — `upgrade/illuminate-13`.
+
+**[Скачать готовый ZIP ядра r3](https://github.com/zif91/evolution/releases/download/illuminate-13-installer-20261010-r3/evolution-illuminate13-fixed.zip)** · [Описание выпуска и SHA256SUMS](https://github.com/zif91/evolution/releases/tag/illuminate-13-installer-20261010-r3) · [Результаты проверки установщика](docs/INSTALLER-TEST-2026-10-10.md)
+
+Для повторяемого тестирования используйте ZIP из релиза. **Code → Download ZIP** на главной странице этого форка скачивает текущую ветку `upgrade/illuminate-13`, тоже с `core/vendor`; она может содержать изменения после r3. Перед скачиванием из другой ветки проверьте её название. Старые `3.1.x` и `3.3.x` сохранены отдельно и не являются этой тестовой сборкой.
+
+Требуется **PHP 8.3 или новее** в веб-сервере. PHP 8.1 из старых инструкций для r3 не подходит. Используйте `vendor` из того же архива: каталог от другой версии CMS несовместим.
+
+Это **prerelease**. Через браузер проверены чистая установка, обычное и расширенное обновления копии сайта. Полный путь через Updater с пользовательскими Composer-пакетами пока не подтверждён; тестируйте на отдельной копии с резервной копией файлов и БД. [Границы совместимости](UPGRADE-LARAVEL-13.md).
 
 ![evocms](https://user-images.githubusercontent.com/523389/167645693-694ca1c1-fb53-45d5-aa63-e3d8c5e1cc84.jpg)
 
-[![CMS Evolution](https://img.shields.io/badge/CMS-Evolution-brightgreen.svg)](https://github.com/evocms-community/evolution) [![GitHub release](https://img.shields.io/github/release/evocms-community/evolution.svg)](https://github.com/evocms-community/evolution/releases) ![PHP version](https://img.shields.io/badge/PHP->=v8.1-green.svg?php=8.1) [![Documentation](https://img.shields.io/badge/Documentation-processed-orange.svg)](https://github.com/evocms-community/docs/)
+[![CMS Evolution](https://img.shields.io/badge/CMS-Evolution-brightgreen.svg)](https://github.com/evocms-community/evolution) [![Тестовые выпуски](https://img.shields.io/badge/Illuminate_13-prerelease-orange)](https://github.com/zif91/evolution/releases) ![PHP version](https://img.shields.io/badge/PHP->=v8.3-green.svg?php=8.3) [![Documentation](https://img.shields.io/badge/Documentation-processed-orange.svg)](https://github.com/evocms-community/docs/)
 
 
 ## What is Evolution CMS
@@ -23,21 +33,16 @@ For content management, you can easily duplicate documents, folders (and all the
 
 The most significant, though, is **Evolution CMS's** ability to empower you to quickly and easily create and maintain a rich and dynamic website like never before.
 
-## Install
-You can use the single click installer: [Evolution CMS Installer](https://github.com/evocms-community/installer)
-Evolution CMS requires **PHP >= 7.4**, 8.1 is recommended.
+## Установка тестовой сборки
 
-To install the latest version with Composer:
-1. Go to the site root folder.
-2. Run:
-```
-composer create-project evocms/evolution .
-```
-3. Run:
-```
-php ./install/cli-install.php --typeInstall=1 --databaseType=mysql --databaseServer=localhost --database=db_name --databaseUser=db_user --databasePassword=db_password  --tablePrefix=evo_ --cmsAdmin=admin --cmsAdminEmail=evoadmin@sitename.com --cmsPassword=123456 --language=en --removeInstall=y
-```
-Or open sitename.com/install/ in the browser.
+1. Выберите PHP 8.3+ в настройках локального веб-сервера.
+2. Скачайте **ZIP ядра r3** по ссылке выше. Архив `fixed-packages.zip` содержит дополнительные пакеты и не заменяет ядро.
+3. Для новой установки распакуйте ядро в отдельный каталог сайта, создайте пустую тестовую БД и откройте `/install/` в браузере.
+4. Пройдите веб-мастер, затем проверьте вход в менеджер и страницы сайта.
+
+Для существующего сайта используйте отдельную копию файлов и БД и режим обновления. Не выбирайте новую установку поверх рабочего сайта. [Что проверено и что ещё не подтверждено](docs/INSTALLER-TEST-2026-10-10.md).
+
+Команда `composer create-project evocms/evolution` и [официальный установщик](https://github.com/evocms-community/installer) относятся к upstream Evolution и не выбирают автоматически эту экспериментальную ветку нашего форка. [Официальная документация Evolution](https://github.com/evocms-community/docs/).
 
 ## Docker
 To run **Evolution CMS** using docker make **docker-compose up -d** command in your terminal. Additional configs and access parameters you can find in **docker-compose.yml** file and **docker** folder 
@@ -52,7 +57,7 @@ To run **Evolution CMS** using docker make **docker-compose up -d** command in y
 | Documentation | https://docs.evo-cms.com |
 | | https://github.com/evocms-community/docs |
 | | https://evolution-docs.com |
-| Downloads | https://github.com/evocms-community/evolution/releases |
+| Downloads (этот форк) | https://github.com/zif91/evolution/releases |
 | Translations | https://app.transifex.com/evo-cms-community/evolution-3x/dashboard/ |
 | Add-ons | https://extras.evocms.ru |
 | Telegram group | https://t.me/evo_cms |
