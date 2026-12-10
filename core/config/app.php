@@ -41,7 +41,7 @@ return [
         'Laravel_Redis' => Illuminate\Redis\RedisServiceProvider::class,
         'Laravel_Validator' => Illuminate\Validation\ValidationServiceProvider::class,
 
-        'Evolution_Translation' => EvolutionCMS\Providers\TranslationServiceProvider::class,
+        'Evolution_Translation' => Illuminate\Translation\TranslationServiceProvider::class,
         'Evolution_Auth' => EvolutionCMS\Providers\AuthServiceProvider::class,
         'Evolution_Observers' => EvolutionCMS\Providers\ObserversServiceProvider::class,
         'Evolution_Pagination' => EvolutionCMS\Providers\PaginationServiceProvider::class,
@@ -65,7 +65,6 @@ return [
         'Evolution_Routing' => EvolutionCMS\Providers\RoutingServiceProvider::class,
         'Evolution_Config' => EvolutionCMS\Providers\ConfigServiceProvider::class,
         'Evolution_Session' => EvolutionCMS\Providers\SessionServiceProvider::class,
-        'Evolution_Salo' => \EvolutionCMS\Salo\SaloServiceProvider::class,
 
         'Fix_DLTemplate' => EvolutionCMS\Providers\DLTemplateServiceProvider::class,
         'Fix_Phx' => EvolutionCMS\Providers\PhxServiceProvider::class,

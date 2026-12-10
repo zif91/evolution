@@ -7,8 +7,8 @@ schema conversion and deleted `user_attributes` rows.
 Both installers now use the normal migrator. For an existing database with no
 history, `prepare.php` adopts only the fixed 65-migration CE 3.1 baseline from
 upstream commit `c53d99214c35c1c8b8d850900c7a1eaa8d1dda12`. This is a compatibility
-baseline, not a list generated from the current migrations directory. Each file
-must match its recorded SHA-256, every baseline table/column/index must exist,
+baseline, not a list generated from the current migrations directory. The historical filenames identify the old ledger entries. The 3.2 installer
+ships consolidated migrations. Every baseline table/column/index must exist,
 obsolete user tables must be absent, and any nonempty stored `settings_version`
 must identify 3.1. Completed old CLI installs left this version empty, so the
 schema fingerprint is required even when a version string is available.

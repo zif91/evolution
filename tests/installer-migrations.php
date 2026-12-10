@@ -41,12 +41,14 @@ $run = static function (): void {
 prepareInstallerMigrations();
 $run();
 $repository = evo()->make('migration.repository');
-expectInstall(count($repository->getRan()) === 65, 'Fresh install records the pinned 65 migrations');
+expectInstall(count($repository->getRan()) === count(glob(dirname(__DIR__) . '/install/stubs/migrations/*.php')), 'Fresh install records all consolidated migrations');
 $db->table('users')->insert(['id' => 1, 'username' => 'installer-fixture', 'password' => 'fixture']);
 $db->table('user_attributes')->insert(['internalKey' => 1, 'fullname' => 'Preserve me', 'email' => 'fixture@example.test', 'role' => 1]);
 $db->table('system_settings')->insert(['setting_name' => 'settings_version', 'setting_value' => '']);
 $before = $db->table('user_attributes')->get()->toJson();
 $schema->drop('migrations_install');
+// An old CLI installation had the closure table and no migration ledger.
+(require dirname(__DIR__) . '/install/stubs/migrations/2026_12_09_000000_drop_site_content_closure_table.php')->down();
 prepareInstallerMigrations();
 expectInstall(count($repository->getRan()) === 65, 'Completed legacy CLI schema adopts only the pinned baseline');
 $run();
@@ -73,6 +75,8 @@ try {
     rmdir($futureDirectory);
 }
 $schema->drop('migrations_install');
+// An old CLI installation had the closure table and no migration ledger.
+(require dirname(__DIR__) . '/install/stubs/migrations/2026_12_09_000000_drop_site_content_closure_table.php')->down();
 $db->table('system_settings')->where('setting_name', 'settings_version')->update(['setting_value' => '2.0']);
 try {
     prepareInstallerMigrations();

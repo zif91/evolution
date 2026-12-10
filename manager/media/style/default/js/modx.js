@@ -1536,6 +1536,15 @@
                 this.row = d.getElementsByClassName('evo-tab-row')[0].firstElementChild;
                 this.tab = d.getElementById('evo-tab-' + this.uid);
                 if (this.page) {
+                    // A reused tab must also honor a requested frame name (e.g. mini search, #580),
+                    // otherwise forms targeting it open results in a new browser window.
+                    if (this.name && this.page.firstElementChild) {
+                        try {
+                            this.page.firstElementChild.contentWindow.name = this.name;
+                        } catch (e) {
+                            // cross-origin frames cannot be renamed
+                        }
+                    }
                     if (this.uid === 'home') {
                         if (this.reload) {
                             this.page.firstElementChild.src = this.url;
@@ -1553,8 +1562,10 @@
                             modx.tabs.selected = this.tab;
                         }
                     } else {
-                        if (this.action !== this.oldAction) {
+                        var currentAction = parseInt(this.tab.dataset.action) || 0;
+                        if (this.action && currentAction && this.action !== currentAction) {
                             this.page.firstElementChild.src = this.url;
+                            this.tab.dataset.action = this.action;
                         }
                         this.show();
                         if (~this.closeActions.indexOf(this.action)) {
@@ -1603,6 +1614,7 @@
                     this.tab = d.createElement('h2');
                     this.tab.id = 'evo-tab-' + this.uid;
                     this.tab.className = 'tab selected';
+                    this.tab.dataset.action = this.action;
                     this.icon = '';
                     if (!/<i/.test(this.title)) {
                         this.icon = '<i class="' + modx.setTypeIcon(this.action) + '"></i>';
@@ -1639,15 +1651,13 @@
                             history.go(1);
                         };
                         modx.alert(message);
-                        modx.getLockedElements(modx.getActionFromUrl(this.url), modx.main.getQueryVariable('id', this.url), function (data) {
-                            if (!!data || ~s.closeActions.indexOf(modx.getActionFromUrl(s.url))) {
-                                s.page.close();
-                                modx.tree.restoreTree();
-                            } else {
-                                w.main.location.href = modx.MODX_MANAGER_URL + s.url;
-                                w.history.replaceState(null, d.title, modx.getActionFromUrl(s.url, 2) ? modx.MODX_MANAGER_URL : '#' + s.url);
-                            }
-                        });
+                        if (!w.main.__alertQuitRedirect) {
+                            // Without an explicit redirect webAlertAndQuit() calls history.back(),
+                            // which keeps loading the same page again (for example "access denied").
+                            // Close the tab instead of reloading it endlessly.
+                            s.page.close();
+                            modx.tree.restoreTree();
+                        }
                     } else {
                         if (modx.getActionFromUrl(this.url, 2) || (~this.saveAndCloseActions.indexOf(modx.getActionFromUrl(this.url)) && parseInt(modx.main.getQueryVariable('r', this.url)))) {
                             this.close(e);
@@ -1665,6 +1675,7 @@
                             }
                             this.page.id = 'evo-tab-page-' + this.uid;
                             this.tab.id = 'evo-tab-' + this.uid;
+                            this.tab.dataset.action = this.action;
                             this.tab.classList.remove('changed');
                             this.show();
                             modx.main.onload(e);
@@ -1714,6 +1725,9 @@
                         this.page.parentNode.removeChild(this.page);
                         this.row.removeChild(this.tab);
                         modx.tabs.selected.show();
+                        setTimeout(function () {
+                            modx.tree.restoreTree();
+                        }, 150);
                     }
                     modx.main.stopWork();
                 },

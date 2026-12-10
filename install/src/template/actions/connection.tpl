@@ -162,6 +162,7 @@
       data: {
         q: url,
         host: form.databasehost.value,
+        database_collation: form.database_collation.value,
         method: form.database_type.value,
         uid: form.databaseloginname.value,
         pwd: form.databaseloginpassword.value,
@@ -278,7 +279,7 @@
     if (arguments[0]) {
       document.getElementById('databasestatus').innerHTML = arguments[0];
     }
-    if (document.getElementById('database_pass') !== null && document.getElementById('AUH')) {
+    if (installMode === 0 && document.getElementById('database_pass') !== null && document.getElementById('AUH')) {
       document.getElementById('AUH').style.display = 'block';
       document.getElementById('AUHMask').style.opacity = '1';
       window.setTimeout(function() {

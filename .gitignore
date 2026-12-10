@@ -110,3 +110,4 @@ Desktop.ini
 /reports/*
 !/reports/VERIFICATION.md
 **/__pycache__/
+/core/vendor/

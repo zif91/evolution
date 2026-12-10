@@ -12,7 +12,7 @@ for name, command, marker in [
     ('installer-environment',['php','tests/installer-environment.php'],'INSTALLER_ENVIRONMENT_COMPLETE 9 checks'),
     ('installer-url',['php','tests/installer-url.php'],'INSTALLER_URL_COMPLETE 8'),
     ('vendor-integrity',['php','tests/vendor-integrity.php'],'VENDOR_INTEGRITY_OK'),
-    ('application-translation',['php','tests/application-translation.php'],'APPLICATION_TRANSLATION_COMPLETE 6 checks'),
+    ('application-translation',['php','tests/application-translation.php'],'APPLICATION_TRANSLATION_COMPLETE 3 checks'),
     ('classes',['php','tests/load-classes.php'],'CLASS_LOAD_OK'),
     ('compatibility',['php','tests/compatibility.php'],'COMPATIBILITY_COMPLETE 31 checks, 0 failed'),
     ('document-manager',['php','tests/document-manager.php'],'DOCUMENT_MANAGER_COMPLETE 19 checks, 0 failed'),

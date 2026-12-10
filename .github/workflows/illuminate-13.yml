@@ -1,7 +1,7 @@
 name: Illuminate 13 compatibility
 on:
   push:
-    branches: [upgrade/illuminate-13]
+    branches: [upgrade/illuminate-13, codex/illuminate-13-r4]
   pull_request:
     branches: [3.1.x, upgrade/illuminate-13]
 permissions:
@@ -21,6 +21,8 @@ jobs:
           php-version: ${{ matrix.php }}
           extensions: pdo_mysql, gd, mbstring, xml, zip, curl, iconv
           coverage: none
+      - name: Install pinned dependencies
+        run: composer install --working-dir=core --no-dev --no-interaction --prefer-dist
       - name: Check native installer URI and Symfony request creation
         run: |
           php tests/installer-url.php

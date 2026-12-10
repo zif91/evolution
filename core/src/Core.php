@@ -19,6 +19,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
+use Illuminate\Translation\FileLoader;
 use PHPMailer\PHPMailer\Exception;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Exception\MethodNotAllowedException;
@@ -191,6 +192,9 @@ class Core extends AbstractLaravel implements Interfaces\CoreInterface
         $this->instance('path', $this->path());
         $this->instance('path.base', $this->basePath());
         $this->instance('path.lang', $this->langPath());
+        $this->resolving(FileLoader::class, function (FileLoader $loader) {
+            $loader->addPath($this->path('custom/lang'));
+        });
         $this->instance('path.config', $this->configPath());
         $this->instance('path.public', $this->publicPath());
         $this->instance('path.storage', $this->storagePath());
@@ -3170,25 +3174,24 @@ class Core extends AbstractLaravel implements Interfaces\CoreInterface
         echo '<!DOCTYPE html>
             <html lang="' . $lang_attribute . '" dir="' . $textdir . '">
                 <head>
-                    <title>Evolution CMS :: Alert</title>
-                    <meta http-equiv="Content-Type" content="text/html; charset=' . $manager_charset . ';" />
-                    ' . $style . '
-                    <script>
-                        function __alertQuit() {
-                            var el = document.querySelector(\'body > p\');
-                            if(el) {
-                                alert(el.innerHTML);
-                                el.remove();
-                            }
-                            ' . $fnc . '
-                        }
-                        window.setTimeout(__alertQuit, 50);
-                    </script>
-                </head>
-                <body>
-                    <p>' . $msg . '</p>
-                </body>
-            </html>';
+                <title>Evolution CMS :: Alert</title>
+                <meta http-equiv="Content-Type" content="text/html; charset=' . $manager_charset . ';">
+                ' . $style . "
+                <script>
+                    function __alertQuit() {
+                        var el = document.querySelector('p');
+                        alert(el.innerHTML);
+                        el.remove();
+                        " . $fnc . "
+                    }
+                    window.__alertQuitRedirect = " . ($url !== '' && $url !== '#' ? 'true' : 'false') . ";
+                    window.setTimeout(__alertQuit, 100);
+                </script>
+            </head>
+            <body>
+                <p>" . $msg . '</p>
+            </body>
+        </html>';
         exit;
     }
 
@@ -4219,13 +4222,6 @@ class Core extends AbstractLaravel implements Interfaces\CoreInterface
         $cache_dir = $this->bootstrapPath();
 
         /*$this['command.view.clear']->handle();*/
-        $path = $this['config']['view.compiled'];
-        if ($path) {
-            foreach ($this['files']->glob("{$path}/*") as $view) {
-                $this['files']->delete($view);
-            }
-        }
-
         if (is_array($type)) {
             foreach ($type as $_) {
                 $this->clearCache($_, $report);
@@ -4239,25 +4235,36 @@ class Core extends AbstractLaravel implements Interfaces\CoreInterface
             $key = ($this->getConfig('cache_type') == 2) ? $this->makePageCacheKey($type) : $type;
             $file_name = "docid_" . $key . "_*.pageCache.php";
             $cache_path = $cache_dir . $file_name;
-            $files = glob($cache_path);
+            $files = $this['files']->glob($cache_path);
             $files[] = $cache_dir . "docid_" . $key . ".pageCache.php";
             foreach ($files as $file) {
-                if (!is_file($file)) {
-                    continue;
+                if ($this['files']->isFile($file)) {
+                    $this['files']->delete($file);
                 }
-                unlink($file);
             }
         } else {
-            $files = glob($cache_dir . '*');
+            $files = $this['files']->glob($cache_dir . '*');
             foreach ($files as $file) {
                 $name = basename($file);
                 if (strpos($name, '.pageCache.php') === false) {
                     continue;
                 }
-                if (!is_file($file)) {
-                    continue;
+                if ($this['files']->isFile($file)) {
+                    $this['files']->delete($file);
                 }
-                unlink($file);
+            }
+        }
+    }
+    
+    public function clearViewCache()
+    {
+        $path = $this['config']['view.compiled'];
+
+        if ($path) {
+            foreach ($this['files']->glob($path . '/*') as $view) {
+                if ($this['files']->isFile($view)) {
+                    $this['files']->delete($view);
+                }
             }
         }
     }
@@ -4877,7 +4884,7 @@ class Core extends AbstractLaravel implements Interfaces\CoreInterface
 
         $rs = SiteTmplvar::query()
             ->select($fields)
-            ->selectRaw(" IF(" . $this->getDatabase()->getConfig('prefix') . "site_tmplvar_contentvalues.value != '', " . $this->getDatabase()->getConfig('prefix') . "site_tmplvar_contentvalues.value, " . $this->getDatabase()->getConfig('prefix') . "site_tmplvars.default_text) as value")
+            ->selectRaw(" IFNULL(IF(" . $this->getDatabase()->getConfig('prefix') . "site_tmplvar_contentvalues.value != '', " . $this->getDatabase()->getConfig('prefix') . "site_tmplvar_contentvalues.value, " . $this->getDatabase()->getConfig('prefix') . "site_tmplvars.default_text), '') as value")
             ->join('site_tmplvar_templates', 'site_tmplvar_templates.tmplvarid', '=', 'site_tmplvars.id')
             ->leftJoin('site_tmplvar_contentvalues', function ($join) use ($docid) {
                 $join->on('site_tmplvar_contentvalues.tmplvarid', '=', 'site_tmplvars.id');
@@ -6320,7 +6327,14 @@ class Core extends AbstractLaravel implements Interfaces\CoreInterface
             return end($results);
         }
 
-        // default behavior: strip invalid characters and replace spaces with dashes.
+        // default behavior: decode HTML entities, strip invalid characters and replace spaces with dashes.
+        $charset = $this->getConfig('modx_charset', 'UTF-8');
+        // whitespace entities should become a regular space instead of leaking into the alias
+        $alias = preg_replace('/&(?:nbsp|ensp|emsp|thinsp|#0*160|#x0*a0);/i', ' ', $alias);
+        $alias = html_entity_decode($alias, ENT_QUOTES | ENT_HTML5, $charset); // decode &amp;, &lt;, etc.
+        if (strcasecmp($charset, 'UTF-8') === 0) {
+            $alias = preg_replace('/\p{Zs}+/u', ' ', $alias); // normalize unicode whitespace (incl. NBSP) to space
+        }
         $alias = strip_tags($alias); // strip HTML
         $alias = preg_replace('/[^\.A-Za-z0-9 _-]/', '', $alias); // strip non-alphanumeric characters
         $alias = preg_replace('/\s+/', '-', $alias); // convert white-space to dash

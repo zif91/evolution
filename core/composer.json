@@ -20,7 +20,7 @@
     }
   ],
   "require": {
-    "php": "^8.3",
+    "php": ">=8.3",
     "ext-SimpleXML": "*",
     "ext-dom": "*",
     "ext-iconv": "*",
@@ -29,7 +29,7 @@
     "ext-mbstring": "*",
     "lib-iconv": "*",
     "lib-libxml": "*",
-    "doctrine/dbal": "^3.10",
+    "doctrine/dbal": "^3.6",
     "phpoption/phpoption": "*",
     "vlucas/phpdotenv": "^5.2",
     "guzzlehttp/guzzle": "^7.0.1",
@@ -54,19 +54,14 @@
     "phpmailer/phpmailer": "6.*",
     "tracy/tracy": "2.10.*",
     "wikimedia/composer-merge-plugin": "2.*",
-    "symfony/process": "^7.4 || ^8.0",
+    "symfony/process": "^7.4",
     "dmitry-suffi/redis-session-handler": "*",
     "rosell-dk/webp-convert": "*",
     "predis/predis": "*",
     "james-heinrich/phpthumb": "*",
     "evocms-services/user-manager": "1.*",
     "evocms-services/document-manager": "dev-integration/illuminate-13#c7d323675911e889dfa7ba4cb4d1b6a08132e937",
-    "evolution-cms/salo": "1.*",
-    "pathologic/modxapi": "1.*",
-    "league/flysystem-local": "^3.0"
-  },
-  "require-dev": {
-    "roave/security-advisories": "dev-master"
+    "pathologic/modxapi": "1.*"
   },
   "config": {
     "optimize-autoloader": true,
@@ -133,17 +128,10 @@
   "support": {
     "issues": "https://github.com/evocms-community/evolution/issues/",
     "source": "https://github.com/evocms-community/evolution/",
-    "docs": "http://docs.evo.im",
+    "docs": "https://docs.evocms.ru",
     "telegram": "https://t.me/evo_cms"
   },
   "repositories": [
-    {
-      "type": "path",
-      "url": "packages/salo",
-      "options": {
-        "symlink": false
-      }
-    },
     {
       "type": "git",
       "url": "https://github.com/zif91/DocumentManager"

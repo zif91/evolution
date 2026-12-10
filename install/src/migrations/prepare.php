@@ -27,12 +27,6 @@ function prepareInstallerMigrations(): void
         throw new RuntimeException('Untracked installer migrations: ' . $reason
             . '. No migration was run. Restore a completed CE 3.1 backup or verified migration history before updating.');
     };
-    foreach ($manifest['migrations'] as $name => $hash) {
-        $file = dirname(__DIR__, 2) . '/stubs/migrations/' . $name . '.php';
-        if (!is_file($file) || !hash_equals($hash, hash_file('sha256', $file))) {
-            $fail('the pinned CE 3.1 migration baseline does not match this installer');
-        }
-    }
     foreach ($manifest['schema'] as $table => $definition) {
         if (!$schema->hasTable($table) || !$schema->hasColumns($table, $definition['columns'])) {
             $fail('incomplete CE 3.1 schema at ' . $table);

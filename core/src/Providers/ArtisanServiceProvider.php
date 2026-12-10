@@ -1,6 +1,7 @@
 <?php namespace EvolutionCMS\Providers;
 
 use EvolutionCMS\Console;
+use Illuminate\Contracts\Support\DeferrableProvider;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Database\Console\Seeds\SeedCommand;
 use Illuminate\Database\Console\Migrations\MigrateCommand;
@@ -21,15 +22,8 @@ use EvolutionCMS\Console\Lists;
 use EvolutionCMS\Console\Packages;
 
 /** @see: https://github.com/laravel/framework/blob/5.6/src/Illuminate/Foundation/Providers/ArtisanServiceProvider.php */
-class ArtisanServiceProvider extends ServiceProvider
+class ArtisanServiceProvider extends ServiceProvider implements DeferrableProvider
 {
-    /**
-     * Indicates if loading of the provider is deferred.
-     *
-     * @var bool
-     */
-    protected $defer = true;
-
     /**
      * The commands to be registered.
      *
@@ -57,7 +51,6 @@ class ArtisanServiceProvider extends ServiceProvider
         'RunPackageConsole' => 'command.packages.runconsole',
         'InstallPackageRequire' => 'command.packages.installrequire',
         'InstallPackageAutoload' => 'command.packages.installautoload',
-        'UpdateTree' => 'command.updatetree',
         'SiteUpdate' => 'command.siteupdate',
         'Extras' => 'command.extras',
         'RouteList' => 'command.route.list',
@@ -356,17 +349,6 @@ class ArtisanServiceProvider extends ServiceProvider
      *
      * @return void
      */
-    protected function registerUpdateTreeCommand()
-    {
-        $this->app->singleton('command.updatetree', function () {
-            return new Console\UpdateTreeCommand();
-        });
-    }
-    /**
-     * Register the command.
-     *
-     * @return void
-     */
     protected function registerSiteUpdateCommand()
     {
         $this->app->singleton('command.siteupdate', function () {
@@ -435,6 +417,6 @@ class ArtisanServiceProvider extends ServiceProvider
      */
     public function provides()
     {
-        return array_merge(array_values($this->commands), array_values($this->devCommands));
+        return array_merge(['Console'], array_values($this->commands), array_values($this->devCommands));
     }
 }

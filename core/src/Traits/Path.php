@@ -306,11 +306,6 @@ trait Path
         return $this['config']->get('app.locale');
     }
 
-    /**
-     * Get the fallback locale used by Illuminate's translation provider.
-     *
-     * @return string
-     */
     public function getFallbackLocale()
     {
         return $this['config']->get('app.fallback_locale');
