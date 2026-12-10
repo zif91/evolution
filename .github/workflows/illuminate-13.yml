@@ -19,7 +19,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: pdo_mysql, gd, mbstring, xml, zip, curl, iconv
+          extensions: pdo_mysql, gd, mbstring, xml, zip, curl, iconv, fileinfo
           coverage: none
       - name: Install pinned dependencies
         run: composer install --working-dir=core --no-dev --no-interaction --prefer-dist
@@ -52,7 +52,7 @@ jobs:
       - uses: shivammathur/setup-php@v2
         with:
           php-version: ${{ matrix.php }}
-          extensions: pdo_mysql, gd, mbstring, xml, zip, curl, iconv
+          extensions: pdo_mysql, gd, mbstring, xml, zip, curl, iconv, fileinfo
           tools: composer:v2
           coverage: none
       - name: Install isolated demo with pinned extras
